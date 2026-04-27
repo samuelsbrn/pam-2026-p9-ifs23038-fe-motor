@@ -28,12 +28,22 @@ class MotorService {
       },
       body: jsonEncode({
         "total": total,
-        if (type != null && type.trim().isNotEmpty) "type": type.trim(),
+        // PERBAIKAN 1: Ubah key dari "type" menjadi "genre" agar sesuai dengan backend
+        if (type != null && type.trim().isNotEmpty) "genre": type.trim(),
       }),
     );
 
     if (response.statusCode != 200) {
-      throw Exception("Failed to generate motors");
+      // PERBAIKAN 2: Tangkap dan tampilkan pesan error asli dari Flask
+      String errorMessage = "Failed to generate motors";
+      try {
+        final errorData = jsonDecode(response.body);
+        if (errorData['error'] != null) {
+          errorMessage = errorData['error'];
+        }
+      } catch (_) {}
+
+      throw Exception("Server Error: $errorMessage");
     }
   }
 }
